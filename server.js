@@ -19,6 +19,8 @@ const bootstrap = async () => {
 
   const app = express();
 
+  app.set("trust proxy", 1);
+
   app.use(cors());
   app.use(express.json());
   app.use(express.urlencoded({extended: false}));
@@ -28,6 +30,7 @@ const bootstrap = async () => {
     store: MongoStore.create(mongoose.connection),
     resave: false,
     saveUninitialized: false,
+    cookie: { secure: false }
   }));
 
   app.use(express.static(path.join(__dirname, '/client/build')));

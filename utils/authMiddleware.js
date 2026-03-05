@@ -1,6 +1,6 @@
 const Session = require('../models/Session.model');
 const authMiddleware = async (req, res, next) => {
-
+console.log('User session',req.session)
   if (process.env.NODE_ENV !== "production") {
     try {
       // find last session record in db
@@ -11,12 +11,11 @@ const authMiddleware = async (req, res, next) => {
       if (!sessionRecord)
         return res.status(401).send({ message: 'You are not authorized' });
 
-      // if session is found, parse it and set user in req.session
       const sessionData = JSON.parse(sessionRecord.session);
+
       req.session.user = {
-        id: sessionData.user.id,
-        login: sessionData.user.login,
-      }
+        login: sessionData.login,
+      };
 
       next();
     }

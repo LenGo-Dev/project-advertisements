@@ -1,13 +1,14 @@
 const express = require('express');
 const router = express.Router();
-
+const authMiddleware = require('../utils/authmiddleware');
+const imageUpload = require('../utils/imageUpload');
 const adController = require('../controllers/ads.controller');
 
-router.get('/api/ads', adController.getAll);
-router.get('/api/ads/:id', adController.getById);
-// router.get('/api/ads/search/:searchPhrase', AdController.searchId);
-router.post('/api/ads/', adController.create);
-router.put('/api/ads/:id', adController.update);
-router.delete('/api/ads/:id', adController.delete);
+router.get('/', adController.getAll);
+router.get('/:id', adController.getById);
+router.get('/search/:phrase', adController.search);
+router.post('/', imageUpload.single('image'), authMiddleware, adController.create);
+router.put('/:id', imageUpload.single('image'), authMiddleware, adController.update);
+router.delete('/:id', authMiddleware, adController.delete);
 
 module.exports = router;

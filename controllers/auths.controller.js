@@ -19,7 +19,7 @@ exports.register = async (req, res) => {
       }
     };
 
-    if (login && typeof login === 'string' && password && typeof password === 'string' && req.file ['image/png', 'image/jpeg', 'image/gif'].includes(fileType)) {
+    if (login && typeof login === 'string' && password && typeof password === 'string' && req.file && ['image/png', 'image/jpeg', 'image/gif'].includes(fileType)) {
 
       const userWithLogin = await User.findOne({login});
       if (userWithLogin) {
@@ -55,7 +55,10 @@ exports.login = async (req, res) => {
       } else {
         if (bcrypt.compareSync(password, user.password)) {
           req.session.login = user.login;
-          res.status(200).send({message: 'Login successful'});
+          req.session.id = user._id;
+          res.status(200).send({
+            login: user.login,
+          });
         } else {
           res.status(400).send({message: 'Invalid login or password'});
         }
@@ -70,13 +73,35 @@ exports.login = async (req, res) => {
 }
 
 exports.getUser = async (req, res) => {
-  res.send('I\'m logged');
+  const user = await User.findOne({blogin: req.session.login});
+
+  res.status(200).send({
+    login: user.login,
+  });
 }
 
 exports.logout = async (req, res) => {
-  if (process.env.NODE_ENV !== "production") {
-    await Session.deleteMany({});
-  } else {
-    delete req.session.user
+  try {
+    if (process.env.NODE_ENV !== "production") {
+      await Session.deleteMany({});
+    } else {
+      req.session.destroy();
+    }
+
+    res.clearCookie("connect.sid");
+
+    res.status(200).json({message: 'Logged out successfully'});
+
+  } catch (err) {
+    res.status(500).json({message: 'Logout failed'});
   }
-}
+};
+
+// exports.logout = async (req, res) => {
+//   if (process.env.NODE_ENV !== "production") {
+//     await Session.deleteMany({});
+//   } else {
+//     delete req.session.user
+//   }
+// }
+
